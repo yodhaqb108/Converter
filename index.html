@@ -1,116 +1,692 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071d3b">
 <title>Currency Converter</title>
+
 <style>
-* { box-sizing: border-box; }
-body { font-family: -apple-system, sans-serif; padding: 20px 16px; max-width: 480px; margin: auto; min-height: 100vh; color: #12345a; background: linear-gradient(145deg, #dff3ff, #80c5ff, #edf8ff); }
-h1 { text-align: center; font-size: 28px; color: #0755a5; }
-.card { padding: 25px 20px; background: rgba(255,255,255,0.9); border-radius: 25px; box-shadow: 0 15px 40px rgba(20,90,160,0.16); }
-label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; color: #42678b; }
-input, select { width: 100%; font-size: 17px; padding: 15px; margin: 8px 0; border: 1px solid #d5e8f8; border-radius: 13px; background: #f6fbff; color: #12345a; }
-button { width: 100%; padding: 15px; margin-top: 14px; border: none; border-radius: 14px; background: #0866d6; color: white; font-size: 18px; font-weight: bold; }
-#swap { background: white; color: #0866d6; border: 2px solid #0866d6; }
-#speak { background: #24a66a; display: none; }
-#result { font-size: 26px; font-weight: bold; text-align: center; margin-top: 20px; }
-#local, #rate, #error, .footer { text-align: center; margin-top: 10px; }
-#rate, .footer { font-size: 13px; color: #52799f; }
-#error { color: red; }
+:root {
+  color-scheme: light dark;
+  --text:#12345a;
+  --card:rgba(255,255,255,.78);
+  --field:rgba(255,255,255,.9);
+  --line:rgba(255,255,255,.65);
+  --accent:#0878ed;
+}
+
+@media(prefers-color-scheme:dark) {
+:root {
+  --text:#f2f7ff;
+  --card:rgba(10,27,53,.84);
+  --field:rgba(15,37,68,.95);
+  --line:rgba(255,255,255,.15);
+  --accent:#55b4ff;
+}
+}
+
+* {box-sizing:border-box;}
+
+body {
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  margin:0;
+  padding:20px 16px;
+  min-height:100vh;
+  color:var(--text);
+  background:linear-gradient(135deg,#061a35,#0c3970,#126aab,#071b3a);
+  background-size:300% 300%;
+  animation:backgroundMove 15s ease infinite;
+  overflow-x:hidden;
+  position:relative;
+}
+
+@keyframes backgroundMove {
+  0% {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100% {background-position:0% 50%;}
+}
+
+/* 3D GLASS BACKGROUND */
+
+body::before,
+body::after {
+  content:"";
+  position:fixed;
+  border-radius:50%;
+  filter:blur(3px);
+  pointer-events:none;
+  z-index:0;
+}
+
+body::before {
+  width:320px;
+  height:320px;
+  top:8%;
+  left:-120px;
+  background:radial-gradient(circle,
+    rgba(83,205,255,.55),
+    rgba(83,205,255,.08) 60%,
+    transparent 72%);
+  animation:floatOne 9s ease-in-out infinite alternate;
+}
+
+body::after {
+  width:360px;
+  height:360px;
+  bottom:0;
+  right:-140px;
+  background:radial-gradient(circle,
+    rgba(143,113,255,.5),
+    rgba(75,174,255,.1) 60%,
+    transparent 72%);
+  animation:floatTwo 11s ease-in-out infinite alternate;
+}
+
+@keyframes floatOne {
+  from {transform:translate(0,0) scale(1);}
+  to {transform:translate(80px,100px) scale(1.3);}
+}
+
+@keyframes floatTwo {
+  from {transform:translate(0,0) scale(1);}
+  to {transform:translate(-90px,-100px) scale(1.2);}
+}
+
+.container {
+  max-width:460px;
+  margin:auto;
+  position:relative;
+  z-index:1;
+}
+
+.top {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+#lang {
+  width:auto;
+  padding:10px 14px;
+  border-radius:13px;
+  border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+  color:white;
+  font-size:14px;
+}
+
+#lang option {
+  color:#12345a;
+  background:#fff;
+}
+
+.hero {
+  text-align:center;
+  margin:35px 0 28px;
+  color:white;
+}
+
+.hero-icon {
+  font-size:58px;
+  margin-bottom:12px;
+  animation:floatIcon 3s ease-in-out infinite;
+  filter:drop-shadow(0 8px 15px rgba(0,0,0,.2));
+}
+
+@keyframes floatIcon {
+  50% {transform:translateY(-10px);}
+}
+
+h1 {
+  font-size:29px;
+  margin:5px 0;
+  font-weight:850;
+  text-shadow:0 3px 15px rgba(0,0,0,.2);
+}
+
+.subtitle {
+  opacity:.8;
+  font-size:14px;
+  letter-spacing:.4px;
+}
+
+/* GLASS CARD */
+
+.card {
+  padding:25px 20px;
+  border-radius:28px;
+  background:var(--card);
+  backdrop-filter:blur(25px);
+  -webkit-backdrop-filter:blur(25px);
+  border:1px solid var(--line);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.25),
+    inset 0 1px 2px rgba(255,255,255,.3);
+}
+
+label {
+  display:block;
+  font-size:14px;
+  font-weight:700;
+  margin-top:15px;
+}
+
+input,select {
+  width:100%;
+  padding:16px;
+  margin-top:9px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--field);
+  color:var(--text);
+  font-size:17px;
+  outline:none;
+}
+
+input:focus,select:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(8,120,237,.12);
+}
+
+.swap-area {
+  display:flex;
+  justify-content:center;
+  margin:13px 0;
+}
+
+#swap {
+  width:53px;
+  height:53px;
+  padding:0;
+  border-radius:50%;
+  background:linear-gradient(135deg,#168cff,#654bff);
+  color:white;
+  border:1px solid rgba(255,255,255,.35);
+  font-size:26px;
+  box-shadow:0 8px 20px rgba(0,100,220,.35);
+}
+
+button {
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:active {
+  transform:scale(.95);
+}
+
+#result {
+  text-align:center;
+  font-size:29px;
+  font-weight:850;
+  margin-top:25px;
+  overflow-wrap:anywhere;
+}
+
+#local {
+  text-align:center;
+  margin-top:10px;
+  font-size:14px;
+  opacity:.8;
+}
+
+#rate {
+  text-align:center;
+  font-size:13px;
+  margin-top:15px;
+  opacity:.7;
+}
+
+.actions {
+  display:flex;
+  gap:10px;
+  margin-top:18px;
+}
+
+.actions button {
+  flex:1;
+  padding:14px 8px;
+  border:0;
+  border-radius:13px;
+  color:white;
+  font-weight:700;
+  font-size:14px;
+}
+
+#speak {
+  background:linear-gradient(135deg,#20bd79,#087c53);
+  display:none;
+}
+
+#share {
+  background:linear-gradient(135deg,#19b89b,#087c83);
+  display:none;
+}
+
+#error {
+  color:#ff5555;
+  text-align:center;
+  margin-top:15px;
+  font-size:14px;
+}
+
+#retry {
+  display:none;
+  margin:10px auto 0;
+  padding:11px 22px;
+  border:0;
+  border-radius:13px;
+  background:var(--accent);
+  color:white;
+  font-weight:700;
+}
+
+.footer {
+  text-align:center;
+  margin-top:30px;
+  font-size:13px;
+  color:white;
+  opacity:.9;
+  line-height:2;
+}
+
+.footer strong {
+  color:#8de0ff;
+  font-size:15px;
+}
+
+.footer a {
+  color:#a9dcff;
+  text-decoration:none;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation:none !important;
+    transition:none !important;
+  }
+}
 </style>
 </head>
+
 <body>
-<h1>💱 Currency Converter</h1>
-<div class="card">
-  <label>Enter Amount</label>
-  <input id="amount" type="number" inputmode="decimal" placeholder="Enter amount">
-  <label>From Currency</label>
-  <select id="from"></select>
-  <button type="button" id="swap" onclick="swapCurrencies()">⇅ Swap</button>
-  <label>To Currency</label>
-  <select id="to"></select>
-  <button type="button" onclick="convert()">Convert Now →</button>
-  <div id="result"></div>
-  <div id="local"></div>
-  <button type="button" id="speak" onclick="speak()">🔊 Speak Result</button>
-  <div id="rate"></div>
-  <div id="error"></div>
+
+<div class="container">
+
+<div class="top">
+  <select id="lang" onchange="setLang(this.value)" aria-label="Language">
+    <option value="en">English</option>
+    <option value="bn">বাংলা</option>
+    <option value="hi">हिन्दी</option>
+    <option value="ar">العربية</option>
+  </select>
 </div>
+
+<div class="hero">
+  <div class="hero-icon">💱</div>
+  <h1 id="title">Currency Converter</h1>
+  <div class="subtitle" id="subtitle"></div>
+</div>
+
+<div class="card">
+
+  <label id="amountLabel" for="amount">Enter amount</label>
+  <input id="amount" type="number" inputmode="decimal" min="0" step="any" oninput="convert()">
+
+  <label id="fromLabel" for="from">From</label>
+  <select id="from" onchange="changed()"></select>
+
+  <div class="swap-area">
+    <button type="button" id="swap" onclick="swapCurrencies()" aria-label="Swap">⇅</button>
+  </div>
+
+  <label id="toLabel" for="to">To</label>
+  <select id="to" onchange="changed()"></select>
+
+  <div id="result" dir="ltr"></div>
+  <div id="local" dir="auto"></div>
+
+  <div class="actions">
+    <button type="button" id="speak" onclick="speak()"></button>
+    <button type="button" id="share" onclick="shareResult()"></button>
+  </div>
+
+  <div id="rate" dir="ltr"></div>
+  <div id="error" role="alert"></div>
+  <button type="button" id="retry" onclick="loadCurrencies()"></button>
+
+</div>
+
 <div class="footer">
   Created with ❤️ by <strong>ADI🔱</strong><br>
-  <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>
+  <a href="https://www.exchangerate-api.com">
+    Exchange Rates By ExchangeRate-API
+  </a>
+</div>
+
 </div>
 
 <script>
-var LOCALES = { SAR:'ar-SA', AED:'ar-AE', QAR:'ar-QA', KWD:'ar-KW', BHD:'ar-BH', OMR:'ar-OM', EGP:'ar-EG', JOD:'ar-JO', JPY:'ja-JP', CNY:'zh-CN', KRW:'ko-KR', INR:'hi-IN', BDT:'bn-BD', PKR:'ur-PK', NPR:'ne-NP', USD:'en-US', GBP:'en-GB', EUR:'de-DE', RUB:'ru-RU', TRY:'tr-TR', THB:'th-TH', IDR:'id-ID', MYR:'ms-MY' };
-var lastText = '', lastLocale = 'en-US';
+var TEXT = {
+ en:{
+  title:'Currency Converter',
+  subtitle:'Fast • Simple • Smart Currency Exchange',
+  amountLabel:'Enter amount',
+  fromLabel:'From',
+  toLabel:'To',
+  speak:'🔊 Speak',
+  share:'📤 Share',
+  retry:'Try again',
+  negative:'Please enter a positive amount.',
+  network:'Could not load rates. Check your internet connection.',
+  rate:'No rate is available for this currency.'
+ },
+ bn:{
+  title:'কারেন্সি কনভার্টার',
+  subtitle:'দ্রুত • সহজ • স্মার্ট মুদ্রা বিনিময়',
+  amountLabel:'অঙ্ক লিখুন',
+  fromLabel:'যে মুদ্রা থেকে',
+  toLabel:'যে মুদ্রায়',
+  speak:'🔊 শুনুন',
+  share:'📤 শেয়ার',
+  retry:'আবার চেষ্টা করুন',
+  negative:'অনুগ্রহ করে ধনাত্মক অঙ্ক লিখুন।',
+  network:'রেট লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।',
+  rate:'এই মুদ্রার রেট পাওয়া যাচ্ছে না।'
+ },
+ hi:{
+  title:'करेंसी कन्वर्टर',
+  subtitle:'तेज़ • आसान • स्मार्ट मुद्रा विनिमय',
+  amountLabel:'राशि लिखें',
+  fromLabel:'किस मुद्रा से',
+  toLabel:'किस मुद्रा में',
+  speak:'🔊 सुनें',
+  share:'📤 शेयर करें',
+  retry:'फिर कोशिश करें',
+  negative:'कृपया धनात्मक राशि लिखें।',
+  network:'रेट लोड नहीं हो सके। इंटरनेट कनेक्शन जाँचें।',
+  rate:'इस मुद्रा का रेट उपलब्ध नहीं है।'
+ },
+ ar:{
+  title:'محوّل العملات',
+  subtitle:'سريع • بسيط • تحويل ذكي للعملات',
+  amountLabel:'أدخل المبلغ',
+  fromLabel:'من',
+  toLabel:'إلى',
+  speak:'🔊 استمع',
+  share:'📤 مشاركة',
+  retry:'أعد المحاولة',
+  negative:'يرجى إدخال مبلغ موجب.',
+  network:'تعذّر تحميل الأسعار. تحقق من اتصالك بالإنترنت.',
+  rate:'لا يتوفر سعر لهذه العملة.'
+ }
+};
 
-function el(id) { return document.getElementById(id); }
+var LOCALES = {
+ SAR:'ar-SA',AED:'ar-AE',QAR:'ar-QA',
+ KWD:'ar-KW',BHD:'ar-BH',OMR:'ar-OM',
+ EGP:'ar-EG',JOD:'ar-JO',JPY:'ja-JP',
+ CNY:'zh-CN',KRW:'ko-KR',INR:'hi-IN',
+ BDT:'bn-BD',PKR:'ur-PK',NPR:'ne-NP',
+ USD:'en-US',GBP:'en-GB',EUR:'de-DE',
+ RUB:'ru-RU',TRY:'tr-TR',THB:'th-TH',
+ IDR:'id-ID',MYR:'ms-MY'
+};
 
-// The first two letters of a currency code are usually the country code.
+var currentLang='en';
+var errorKey='';
+var lastText='';
+var lastLocale='en-US';
+var shareText='';
+var cache={};
+var requestNumber=0;
+
+function el(id) {
+ return document.getElementById(id);
+}
+
+function store(key,value) {
+ try {
+  localStorage.setItem(key,value);
+ } catch(e) {}
+}
+
+function saved(key,fallback) {
+ try {
+  return localStorage.getItem(key)||fallback;
+ } catch(e) {
+  return fallback;
+ }
+}
+
+function showError(key) {
+ errorKey=key;
+ el('error').textContent=key?TEXT[currentLang][key]:'';
+}
+
+function setLang(lang) {
+ if(!TEXT[lang]) lang='en';
+ currentLang=lang;
+
+ ['title','subtitle','amountLabel','fromLabel','toLabel','speak','share','retry']
+ .forEach(function(id) {
+  el(id).textContent=TEXT[lang][id];
+ });
+
+ el('amount').placeholder=TEXT[lang].amountLabel;
+ document.title=TEXT[lang].title;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ el('lang').value=lang;
+ showError(errorKey);
+ store('lang',lang);
+}
+
 function flag(code) {
-  if (code.charAt(0) === 'X' || code === 'ANG') return '🏳️';
-  return String.fromCodePoint(127397 + code.charCodeAt(0), 127397 + code.charCodeAt(1));
+ if(code.length!==3 || code.charAt(0)==='X') return '🏳️';
+
+ return String.fromCodePoint(
+ 127397+code.charCodeAt(0),
+ 127397+code.charCodeAt(1)
+ );
+}
+
+function getRates(base) {
+ if(!cache[base]) {
+  cache[base]=fetch(
+   'https://open.er-api.com/v6/latest/'+base
+  )
+  .then(function(r) {
+   if(!r.ok) throw new Error('network');
+   return r.json();
+  })
+  .then(function(d) {
+   if(!d.rates) throw new Error('rate');
+   return d.rates;
+  })
+  .catch(function(e) {
+   delete cache[base];
+   throw e;
+  });
+ }
+ return cache[base];
+}
+
+function clearResult() {
+ el('result').textContent='';
+ el('local').textContent='';
+ el('rate').textContent='';
+ el('speak').style.display='none';
+ el('share').style.display='none';
+}
+
+function fail(e) {
+ clearResult();
+ showError(e.message==='rate'?'rate':'network');
+ el('retry').style.display='block';
+}
+
+function formatValue(value,code) {
+ var digits=2;
+ try {
+  digits=new Intl.NumberFormat('en',{style:'currency',currency:code})
+   .resolvedOptions().maximumFractionDigits;
+ } catch(e) {}
+
+ return value!==0 && Math.abs(value)<0.01
+  ? value.toPrecision(3)
+  : value.toFixed(digits);
 }
 
 function convert() {
-  var amount = parseFloat(el('amount').value);
-  var from = el('from').value, to = el('to').value;
-  el('error').textContent = '';
-  if (isNaN(amount)) { el('result').textContent = 'Enter an amount'; return; }
-  el('result').textContent = 'Loading...';
-  fetch('https://open.er-api.com/v6/latest/' + from)
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      var rate = d.rates[to], value = amount * rate;
-      var locale = LOCALES[to] || 'en-US';
-      var name = to, local = value.toFixed(2) + ' ' + to;
-      try {
-        name = new Intl.DisplayNames([locale], { type: 'currency' }).of(to);
-        local = new Intl.NumberFormat(locale, { style: 'currency', currency: to }).format(value);
-      } catch (e) {}
-      el('result').textContent = flag(to) + ' ' + value.toFixed(2) + ' ' + to;
-      el('local').textContent = local + ' (' + name + ')';
-      el('rate').textContent = '1 ' + from + ' = ' + rate + ' ' + to;
-      lastText = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value) + ' ' + name;
-      lastLocale = locale;
-      el('speak').style.display = 'block';
-      speak();
-    })
-    .catch(function (e) { el('result').textContent = ''; el('error').textContent = 'Error: ' + e.message; });
+ var from=el('from').value;
+ var to=el('to').value;
+ var amount=parseFloat(el('amount').value);
+ var currentRequest=++requestNumber;
+
+ showError('');
+ el('retry').style.display='none';
+ clearResult();
+
+ if(!from || !to || !Number.isFinite(amount)) return;
+
+ if(amount<0) {
+  showError('negative');
+  return;
+ }
+
+ getRates(from).then(function(rates) {
+
+  if(currentRequest!==requestNumber) return;
+
+  var rate=rates[to];
+  if(rate===undefined) throw new Error('rate');
+
+  var value=amount*rate;
+  var shown=formatValue(value,to);
+  var locale=LOCALES[to]||'en-US';
+
+  var name=to;
+  var local=shown+' '+to;
+  var spoken=shown;
+
+  try {
+   name=new Intl.DisplayNames([locale],{
+    type:'currency'
+   }).of(to);
+
+   var options={style:'currency',currency:to};
+   var plain={};
+
+   if(value!==0 && Math.abs(value)<0.01) {
+    options.maximumSignificantDigits=3;
+    plain.maximumSignificantDigits=3;
+   } else {
+    plain.maximumFractionDigits=
+     new Intl.NumberFormat('en',options)
+     .resolvedOptions().maximumFractionDigits;
+   }
+
+   local=new Intl.NumberFormat(locale,options).format(value);
+   spoken=new Intl.NumberFormat(locale,plain).format(value);
+  } catch(e) {}
+
+  el('result').textContent=flag(to)+' '+shown+' '+to;
+  el('local').textContent=local+' ('+name+')';
+  el('rate').textContent='1 '+from+' = '+rate+' '+to;
+
+  lastText=spoken+' '+name;
+  lastLocale=locale;
+
+  shareText=
+   flag(from)+' '+amount+' '+from+
+   ' = '+flag(to)+' '+shown+' '+to;
+
+  el('speak').style.display='block';
+  el('share').style.display='block';
+
+ }).catch(function(e) {
+  if(currentRequest===requestNumber) fail(e);
+ });
+}
+
+function changed() {
+ store('from',el('from').value);
+ store('to',el('to').value);
+ convert();
 }
 
 function swapCurrencies() {
-  var old = el('from').value;
-  el('from').value = el('to').value;
-  el('to').value = old;
-  el('result').textContent = '';
-  el('local').textContent = '';
-  el('rate').textContent = '';
-  el('speak').style.display = 'none';
-  if (el('amount').value !== '') convert();
+ var old=el('from').value;
+ el('from').value=el('to').value;
+ el('to').value=old;
+ changed();
 }
 
 function speak() {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(lastText);
-  u.lang = lastLocale;
-  window.speechSynthesis.speak(u);
+ if(!window.speechSynthesis || !lastText) return;
+
+ window.speechSynthesis.cancel();
+
+ var u=new SpeechSynthesisUtterance(lastText);
+ u.lang=lastLocale;
+
+ window.speechSynthesis.speak(u);
 }
 
-fetch('https://open.er-api.com/v6/latest/USD')
-  .then(function (r) { return r.json(); })
-  .then(function (d) {
-    Object.keys(d.rates).sort().forEach(function (code) {
-      el('from').add(new Option(flag(code) + ' ' + code, code));
-      el('to').add(new Option(flag(code) + ' ' + code, code));
-    });
-    el('from').value = 'INR';
-    el('to').value = 'SAR';
-  })
-  .catch(function (e) { el('error').textContent = 'Error: ' + e.message; });
+function shareResult() {
+ var whatsapp=
+  'https://wa.me/?text='+encodeURIComponent(shareText);
+
+ if(navigator.share) {
+  navigator.share({text:shareText}).catch(function(e) {
+   if(e.name!=='AbortError') {
+    window.open(whatsapp,'_blank');
+   }
+  });
+ } else {
+  window.open(whatsapp,'_blank');
+ }
+}
+
+function loadCurrencies() {
+ if(el('from').options.length) {
+  convert();
+  return;
+ }
+
+ showError('');
+ el('retry').style.display='none';
+
+ getRates('USD').then(function(rates) {
+
+  if(el('from').options.length) return;
+
+  Object.keys(rates).sort().forEach(function(code) {
+   el('from').add(new Option(flag(code)+' '+code,code));
+   el('to').add(new Option(flag(code)+' '+code,code));
+  });
+
+  el('from').value=saved('from','INR');
+  el('to').value=saved('to','SAR');
+
+  if(!rates[el('from').value]) el('from').value='USD';
+  if(!rates[el('to').value]) el('to').value='SAR';
+
+  convert();
+
+ }).catch(fail);
+}
+
+window.addEventListener('online',loadCurrencies);
+
+setLang(saved('lang','en'));
+loadCurrencies();
 </script>
+
 </body>
 </html>
