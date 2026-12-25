@@ -4,359 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Currency Converter</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  font-family: -apple-system, sans-serif;
-  padding: 20px 16px;
-  max-width: 480px;
-  margin: auto;
-  min-height: 100vh;
-  color: #12345a;
-  background:
-    radial-gradient(circle at 10% 10%, #ffffff 0, transparent 35%),
-    linear-gradient(145deg, #dff3ff, #80c5ff, #edf8ff);
-}
-
-.header {
-  text-align: center;
-  padding: 22px 10px;
-}
-
-.symbol {
-  font-size: 55px;
-}
-
-.header h1 {
-  font-size: 28px;
-  color: #0755a5;
-  margin: 10px 0;
-}
-
-.header p {
-  font-size: 14px;
-  color: #52799f;
-}
-
-.card {
-  padding: 25px 20px;
-  background: rgba(255,255,255,0.88);
-  border: 1px solid white;
-  border-radius: 25px;
-  box-shadow: 0 15px 40px rgba(20,90,160,0.16);
-}
-
-label {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 14px;
-  color: #42678b;
-}
-
-input, select {
-  width: 100%;
-  font-size: 17px;
-  padding: 15px;
-  margin: 8px 0;
-  border: 1px solid #d5e8f8;
-  border-radius: 13px;
-  background: #f6fbff;
-  color: #12345a;
-  outline: none;
-}
-
-input:focus, select:focus {
-  border-color: #1684ed;
-}
-
-.swap {
-  text-align: center;
-  font-size: 28px;
-  color: #1684ed;
-  margin: 5px;
-}
-
-button {
-  width: 100%;
-  padding: 16px;
-  margin-top: 18px;
-  border: none;
-  border-radius: 14px;
-  background: linear-gradient(120deg, #0878ed, #0052b8);
-  color: white;
-  font-size: 18px;
-  font-weight: bold;
-  box-shadow: 0 7px 18px rgba(0,90,190,0.25);
-}
-
-#speak {
-  background: #24a66a;
-  display: none;
-}
-
-#result {
-  font-size: 26px;
-  font-weight: bold;
-  color: #075bb7;
-  text-align: center;
-  margin-top: 22px;
-  overflow-wrap: anywhere;
-}
-
-#local {
-  font-size: 17px;
-  color: #2482ce;
-  text-align: center;
-  margin-top: 10px;
-}
-
-#rate {
-  font-size: 13px;
-  color: #67839d;
-  text-align: center;
-  margin-top: 12px;
-}
-
-#error {
-  color: red;
-  text-align: center;
-  margin-top: 10px;
-  overflow-wrap: anywhere;
-}
-
-.footer {
-  text-align: center;
-  margin: 25px 0 10px;
-  color: #52799f;
-  font-size: 12px;
-}
-
-.footer strong {
-  color: #0755a5;
-}
+* { box-sizing: border-box; }
+body { font-family: -apple-system, sans-serif; padding: 20px 16px; max-width: 480px; margin: auto; min-height: 100vh; color: #12345a; background: linear-gradient(145deg, #dff3ff, #80c5ff, #edf8ff); }
+h1 { text-align: center; font-size: 28px; color: #0755a5; }
+.card { padding: 25px 20px; background: rgba(255,255,255,0.9); border-radius: 25px; box-shadow: 0 15px 40px rgba(20,90,160,0.16); }
+label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; color: #42678b; }
+input, select { width: 100%; font-size: 17px; padding: 15px; margin: 8px 0; border: 1px solid #d5e8f8; border-radius: 13px; background: #f6fbff; color: #12345a; }
+button { width: 100%; padding: 15px; margin-top: 14px; border: none; border-radius: 14px; background: #0866d6; color: white; font-size: 18px; font-weight: bold; }
+#swap { background: white; color: #0866d6; border: 2px solid #0866d6; }
+#speak { background: #24a66a; display: none; }
+#result { font-size: 26px; font-weight: bold; text-align: center; margin-top: 20px; }
+#local, #rate, #error, .footer { text-align: center; margin-top: 10px; }
+#rate, .footer { font-size: 13px; color: #52799f; }
+#error { color: red; }
 </style>
 </head>
-
 <body>
-
-<div class="header">
-  <div class="symbol">💱</div>
-  <h1>Currency Converter</h1>
-  <p>Convert currencies around the world</p>
-</div>
-
+<h1>💱 Currency Converter</h1>
 <div class="card">
-
-<label>Enter Amount</label>
-<input id="amount" type="number" inputmode="decimal"
-placeholder="Enter amount">
-
-<label>From Currency</label>
-<select id="from"></select>
-
-<div class="swap">⇅</div>
-
-<label>To Currency</label>
-<select id="to"></select>
-
-<button id="go">Convert Now →</button>
-
-<div id="result"></div>
-<div id="local"></div>
-
-<button id="speak">🔊 Speak Result</button>
-
-<div id="rate"></div>
-<div id="error"></div>
-
+  <label>Enter Amount</label>
+  <input id="amount" type="number" inputmode="decimal" placeholder="Enter amount">
+  <label>From Currency</label>
+  <select id="from"></select>
+  <button type="button" id="swap" onclick="swapCurrencies()">⇅ Swap</button>
+  <label>To Currency</label>
+  <select id="to"></select>
+  <button type="button" onclick="convert()">Convert Now →</button>
+  <div id="result"></div>
+  <div id="local"></div>
+  <button type="button" id="speak" onclick="speak()">🔊 Speak Result</button>
+  <div id="rate"></div>
+  <div id="error"></div>
 </div>
-
 <div class="footer">
-  Created with ❤️ by <strong>ADI🔱</strong>
+  Created with ❤️ by <strong>ADI🔱</strong><br>
+  <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>
 </div>
 
 <script>
+var LOCALES = { SAR:'ar-SA', AED:'ar-AE', QAR:'ar-QA', KWD:'ar-KW', BHD:'ar-BH', OMR:'ar-OM', EGP:'ar-EG', JOD:'ar-JO', JPY:'ja-JP', CNY:'zh-CN', KRW:'ko-KR', INR:'hi-IN', BDT:'bn-BD', PKR:'ur-PK', NPR:'ne-NP', USD:'en-US', GBP:'en-GB', EUR:'de-DE', RUB:'ru-RU', TRY:'tr-TR', THB:'th-TH', IDR:'id-ID', MYR:'ms-MY' };
+var lastText = '', lastLocale = 'en-US';
 
-var LOCALES = {
-  SAR:'ar-SA', AED:'ar-AE', QAR:'ar-QA', KWD:'ar-KW',
-  BHD:'ar-BH', OMR:'ar-OM', EGP:'ar-EG', JOD:'ar-JO',
-  IQD:'ar-IQ', MAD:'ar-MA', DZD:'ar-DZ', TND:'ar-TN',
-  JPY:'ja-JP', CNY:'zh-CN', HKD:'zh-HK', TWD:'zh-TW',
-  KRW:'ko-KR', INR:'hi-IN', BDT:'bn-BD', PKR:'ur-PK',
-  LKR:'si-LK', NPR:'ne-NP', USD:'en-US', GBP:'en-GB',
-  AUD:'en-AU', CAD:'en-CA', SGD:'en-SG', NZD:'en-NZ',
-  EUR:'de-DE', CHF:'de-CH', RUB:'ru-RU', UAH:'uk-UA',
-  TRY:'tr-TR', IRR:'fa-IR', THB:'th-TH', VND:'vi-VN',
-  IDR:'id-ID', MYR:'ms-MY', PHP:'fil-PH',
-  BRL:'pt-BR', MXN:'es-MX', ARS:'es-AR',
-  COP:'es-CO', CLP:'es-CL', SEK:'sv-SE',
-  NOK:'nb-NO', DKK:'da-DK', PLN:'pl-PL',
-  CZK:'cs-CZ', HUF:'hu-HU', ILS:'he-IL',
-  ZAR:'en-ZA', NGN:'en-NG', KES:'sw-KE'
-};
+function el(id) { return document.getElementById(id); }
 
-var errorBox = document.getElementById('error');
-var speakBtn = document.getElementById('speak');
-var lastSpeech = {text:'', locale:'en-US'};
-
-function showError(e) {
-  errorBox.textContent =
-    'Error: ' + (e && e.message ? e.message : e);
+// The first two letters of a currency code are usually the country code.
+function flag(code) {
+  if (code.charAt(0) === 'X' || code === 'ANG') return '🏳️';
+  return String.fromCodePoint(127397 + code.charCodeAt(0), 127397 + code.charCodeAt(1));
 }
 
-function localText(value, code) {
-  var locale = LOCALES[code] || 'en-US';
-
-  try {
-    var number = new Intl.NumberFormat(locale, {
-      style:'currency',
-      currency:code
-    }).format(value);
-
-    var name = code;
-
-    try {
-      name = new Intl.DisplayNames(
-        [locale], {type:'currency'}
-      ).of(code);
-    } catch(e) {}
-
-    return number + ' (' + name + ')';
-
-  } catch(e) {
-    return '';
-  }
+function convert() {
+  var amount = parseFloat(el('amount').value);
+  var from = el('from').value, to = el('to').value;
+  el('error').textContent = '';
+  if (isNaN(amount)) { el('result').textContent = 'Enter an amount'; return; }
+  el('result').textContent = 'Loading...';
+  fetch('https://open.er-api.com/v6/latest/' + from)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var rate = d.rates[to], value = amount * rate;
+      var locale = LOCALES[to] || 'en-US';
+      var name = to, local = value.toFixed(2) + ' ' + to;
+      try {
+        name = new Intl.DisplayNames([locale], { type: 'currency' }).of(to);
+        local = new Intl.NumberFormat(locale, { style: 'currency', currency: to }).format(value);
+      } catch (e) {}
+      el('result').textContent = flag(to) + ' ' + value.toFixed(2) + ' ' + to;
+      el('local').textContent = local + ' (' + name + ')';
+      el('rate').textContent = '1 ' + from + ' = ' + rate + ' ' + to;
+      lastText = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value) + ' ' + name;
+      lastLocale = locale;
+      el('speak').style.display = 'block';
+      speak();
+    })
+    .catch(function (e) { el('result').textContent = ''; el('error').textContent = 'Error: ' + e.message; });
 }
 
-function spokenText(value, code) {
-  var locale = LOCALES[code] || 'en-US';
-
-  var number = new Intl.NumberFormat(locale, {
-    maximumFractionDigits:2
-  }).format(value);
-
-  var name = code;
-
-  try {
-    name = new Intl.DisplayNames(
-      [locale], {type:'currency'}
-    ).of(code);
-  } catch(e) {}
-
-  return number + ' ' + name;
-}
-
-function fillLists(codes) {
-  var ids = ['from','to'];
-
-  for (var i = 0; i < ids.length; i++) {
-    var sel = document.getElementById(ids[i]);
-
-    for (var j = 0; j < codes.length; j++) {
-      var opt = document.createElement('option');
-      opt.value = codes[j];
-      opt.text = codes[j];
-      sel.appendChild(opt);
-    }
-  }
-
-  document.getElementById('from').value = 'IND';
-  document.getElementById('to').value = 'SAR';
+function swapCurrencies() {
+  var old = el('from').value;
+  el('from').value = el('to').value;
+  el('to').value = old;
+  el('result').textContent = '';
+  el('local').textContent = '';
+  el('rate').textContent = '';
+  el('speak').style.display = 'none';
+  if (el('amount').value !== '') convert();
 }
 
 function speak() {
-  if (!window.speechSynthesis) {
-    showError('Speech not supported on this browser');
-    return;
-  }
-
+  if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-
-  var u = new SpeechSynthesisUtterance(lastSpeech.text);
-  u.lang = lastSpeech.locale;
-
+  var u = new SpeechSynthesisUtterance(lastText);
+  u.lang = lastLocale;
   window.speechSynthesis.speak(u);
 }
 
 fetch('https://open.er-api.com/v6/latest/USD')
-  .then(function(r) {
-    if (!r.ok) throw new Error('Currency list failed');
-    return r.json();
-  })
-  .then(function(d) {
-    if (!d.rates) throw new Error('Invalid currency data');
-    fillLists(Object.keys(d.rates).sort());
-  })
-  .catch(showError);
-
-speakBtn.addEventListener('click', speak);
-
-document.getElementById('go').addEventListener('click', function() {
-
-  errorBox.textContent = '';
-
-  var amount = parseFloat(
-    document.getElementById('amount').value
-  );
-
-  var from = document.getElementById('from').value;
-  var to = document.getElementById('to').value;
-
-  if (!Number.isFinite(amount)) {
-    document.getElementById('result').textContent =
-      'Enter an amount';
-    return;
-  }
-
-  document.getElementById('result').textContent = 'Loading...';
-
-  fetch('https://open.er-api.com/v6/latest/' + from)
-    .then(function(r) {
-      if (!r.ok) throw new Error('Exchange rate failed');
-      return r.json();
-    })
-    .then(function(d) {
-
-      if (!d.rates || !d.rates[to]) {
-        throw new Error('Rate unavailable');
-      }
-
-      var rate = d.rates[to];
-      var value = amount * rate;
-
-      document.getElementById('result').textContent =
-        value.toFixed(2) + ' ' + to;
-
-      document.getElementById('local').textContent =
-        localText(value, to);
-
-      document.getElementById('rate').textContent =
-        '1 ' + from + ' = ' + rate + ' ' + to;
-
-      lastSpeech = {
-        text:spokenText(value, to),
-        locale:LOCALES[to] || 'en-US'
-      };
-
-      speakBtn.style.display = 'block';
-      speak();
-
-    })
-    .catch(function(e) {
-      document.getElementById('result').textContent = '';
-      document.getElementById('local').textContent = '';
-      document.getElementById('rate').textContent = '';
-      showError(e);
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    Object.keys(d.rates).sort().forEach(function (code) {
+      el('from').add(new Option(flag(code) + ' ' + code, code));
+      el('to').add(new Option(flag(code) + ' ' + code, code));
     });
-
-});
-
+    el('from').value = 'INR';
+    el('to').value = 'SAR';
+  })
+  .catch(function (e) { el('error').textContent = 'Error: ' + e.message; });
 </script>
-
 </body>
 </html>
