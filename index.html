@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currency Converter</title>
+<style>
+  body { font-family: -apple-system, sans-serif; padding: 20px; max-width: 420px; margin: auto; }
+  input, select, button { width: 100%; font-size: 20px; padding: 12px; margin: 8px 0; box-sizing: border-box; }
+  button { background: #0a84ff; color: white; border: none; border-radius: 10px; }
+  #speak { background: #34c759; display: none; }
+  #result { font-size: 24px; margin-top: 16px; font-weight: bold; }
+  #local { font-size: 22px; margin-top: 8px; color: #0a84ff; }
+  #rate { color: #666; margin-top: 4px; }
+  #error { color: red; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h2>Currency Converter</h2>
+<input id="amount" type="number" inputmode="decimal" placeholder="Amount">
+<select id="from"></select>
+<select id="to"></select>
+<button id="go">Convert</button>
+<div id="result"></div>
+<div id="local"></div>
+<button id="speak">Speak</button>
+<div id="rate"></div>
+<div id="error"></div>
+<script>
+var LOCALES = {
+  SAR: 'ar-SA', AED: 'ar-AE', QAR: 'ar-QA', KWD: 'ar-KW', BHD: 'ar-BH', OMR: 'ar-OM',
+  EGP: 'ar-EG', JOD: 'ar-JO', IQD: 'ar-IQ', MAD: 'ar-MA', DZD: 'ar-DZ', TND: 'ar-TN',
+  JPY: 'ja-JP', CNY: 'zh-CN', HKD: 'zh-HK', TWD: 'zh-TW', KRW: 'ko-KR',
+  INR: 'hi-IN', BDT: 'bn-BD', PKR: 'ur-PK', LKR: 'si-LK', NPR: 'ne-NP',
+  USD: 'en-US', GBP: 'en-GB', AUD: 'en-AU', CAD: 'en-CA', SGD: 'en-SG', NZD: 'en-NZ',
+  EUR: 'de-DE', CHF: 'de-CH', RUB: 'ru-RU', UAH: 'uk-UA', TRY: 'tr-TR', IRR: 'fa-IR',
+  THB: 'th-TH', VND: 'vi-VN', IDR: 'id-ID', MYR: 'ms-MY', PHP: 'fil-PH',
+  BRL: 'pt-BR', MXN: 'es-MX', ARS: 'es-AR', COP: 'es-CO', CLP: 'es-CL',
+  SEK: 'sv-SE', NOK: 'nb-NO', DKK: 'da-DK', PLN: 'pl-PL', CZK: 'cs-CZ', HUF: 'hu-HU',
+  ILS: 'he-IL', ZAR: 'en-ZA', NGN: 'en-NG', KES: 'sw-KE'
+};
+
+var errorBox = document.getElementById('error');
+var speakBtn = document.getElementById('speak');
+var lastSpeech = { text: '', locale: 'en-US' };
+
+function showError(e) {
+  errorBox.textContent = 'Error: ' + (e && e.message ? e.message : e);
+}
+
+function localText(value, code) {
+  var locale = LOCALES[code] || 'en-US';
+  try {
+    var number = new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(value);
+    var name = code;
+    try { name = new Intl.DisplayNames([locale], { type: 'currency' }).of(code); } catch (e) {}
+    return number + '  (' + name + ')';
+  } catch (e) {
+    return '';
+  }
+}
+
+// Text to read aloud: the number written in that language, then the currency name.
+function spokenText(value, code) {
+  var locale = LOCALES[code] || 'en-US';
+  var number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+  var name = code;
+  try { name = new Intl.DisplayNames([locale], { type: 'currency' }).of(code); } catch (e) {}
+  return number + ' ' + name;
+}
+
+function fillLists(codes) {
+  var ids = ['from', 'to'];
+  for (var i = 0; i < ids.length; i++) {
+    var sel = document.getElementById(ids[i]);
+    for (var j = 0; j < codes.length; j++) {
+      var opt = document.createElement('option');
+      opt.value = codes[j];
+      opt.text = codes[j];
+      sel.appendChild(opt);
+    }
+  }
+  document.getElementById('from').value = 'BDT';
+  document.getElementById('to').value = 'SAR';
+}
+
+function speak() {
+  if (!window.speechSynthesis) { showError('Speech not supported on this browser'); return; }
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(lastSpeech.text);
+  u.lang = lastSpeech.locale;
+  window.speechSynthesis.speak(u);
+}
+
+fetch('https://open.er-api.com/v6/latest/USD')
+  .then(function (r) { return r.json(); })
+  .then(function (d) { fillLists(Object.keys(d.rates).sort()); })
+  .catch(showError);
+
+speakBtn.addEventListener('click', speak);
+
+document.getElementById('go').addEventListener('click', function () {
+  errorBox.textContent = '';
+  var amount = parseFloat(document.getElementById('amount').value);
+  var from = document.getElementById('from').value;
+  var to = document.getElementById('to').value;
+  if (isNaN(amount)) {
+    document.getElementById('result').textContent = 'Enter an amount';
+    return;
+  }
+  document.getElementById('result').textContent = 'Loading...';
+  fetch('https://open.er-api.com/v6/latest/' + from)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var rate = d.rates[to];
+      var value = amount * rate;
+      document.getElementById('result').textContent = value.toFixed(2) + ' ' + to;
+      document.getElementById('local').textContent = localText(value, to);
+      document.getElementById('rate').textContent = '1 ' + from + ' = ' + rate + ' ' + to;
+      lastSpeech = { text: spokenText(value, to), locale: LOCALES[to] || 'en-US' };
+      speakBtn.style.display = 'block';
+      speak();
+    })
+    .catch(showError);
+});
+</script>
+</body>
+</html>
