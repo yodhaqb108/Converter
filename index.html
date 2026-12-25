@@ -4,76 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Currency Converter</title>
+
 <style>
-  body { font-family: -apple-system, sans-serif; padding: 20px; max-width: 420px; margin: auto; }
-  input, select, button { width: 100%; font-size: 20px; padding: 12px; margin: 8px 0; box-sizing: border-box; }
-  button { background: #0a84ff; color: white; border: none; border-radius: 10px; }
-  #speak { background: #34c759; display: none; }
-  #result { font-size: 24px; margin-top: 16px; font-weight: bold; }
-  #local { font-size: 22px; margin-top: 8px; color: #0a84ff; }
-  #rate { color: #666; margin-top: 4px; }
-  #error { color: red; margin-top: 8px; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, sans-serif;
+  padding: 20px 16px;
+  max-width: 480px;
+  margin: auto;
+  min-height: 100vh;
+  color: #12345a;
+  background:
+    radial-gradient(circle at 10% 10%, #ffffff 0, transparent 35%),
+    linear-gradient(145deg, #dff3ff, #80c5ff, #edf8ff);
+}
+
+.header {
+  text-align: center;
+  padding: 22px 10px;
+}
+
+.symbol {
+  font-size: 55px;
+}
+
+.header h1 {
+  font-size: 28px;
+  color: #0755a5;
+  margin: 10px 0;
+}
+
+.header p {
+  font-size: 14px;
+  color: #52799f;
+}
+
+.card {
+  padding: 25px 20px;
+  background: rgba(255,255,255,0.88);
+  border: 1px solid white;
+  border-radius: 25px;
+  box-shadow: 0 15px 40px rgba(20,90,160,0.16);
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 14px;
+  color: #42678b;
+}
+
+input, select {
+  width: 100%;
+  font-size: 17px;
+  padding: 15px;
+  margin: 8px 0;
+  border: 1px solid #d5e8f8;
+  border-radius: 13px;
+  background: #f6fbff;
+  color: #12345a;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #1684ed;
+}
+
+.swap {
+  text-align: center;
+  font-size: 28px;
+  color: #1684ed;
+  margin: 5px;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #0878ed, #0052b8);
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 7px 18px rgba(0,90,190,0.25);
+}
+
+#speak {
+  background: #24a66a;
+  display: none;
+}
+
+#result {
+  font-size: 26px;
+  font-weight: bold;
+  color: #075bb7;
+  text-align: center;
+  margin-top: 22px;
+  overflow-wrap: anywhere;
+}
+
+#local {
+  font-size: 17px;
+  color: #2482ce;
+  text-align: center;
+  margin-top: 10px;
+}
+
+#rate {
+  font-size: 13px;
+  color: #67839d;
+  text-align: center;
+  margin-top: 12px;
+}
+
+#error {
+  color: red;
+  text-align: center;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  text-align: center;
+  margin: 25px 0 10px;
+  color: #52799f;
+  font-size: 12px;
+}
+
+.footer strong {
+  color: #0755a5;
+}
 </style>
 </head>
+
 <body>
-<h2>Currency Converter</h2>
-<input id="amount" type="number" inputmode="decimal" placeholder="Amount">
+
+<div class="header">
+  <div class="symbol">💱</div>
+  <h1>Currency Converter</h1>
+  <p>Convert currencies around the world</p>
+</div>
+
+<div class="card">
+
+<label>Enter Amount</label>
+<input id="amount" type="number" inputmode="decimal"
+placeholder="Enter amount">
+
+<label>From Currency</label>
 <select id="from"></select>
+
+<div class="swap">⇅</div>
+
+<label>To Currency</label>
 <select id="to"></select>
-<button id="go">Convert</button>
+
+<button id="go">Convert Now →</button>
+
 <div id="result"></div>
 <div id="local"></div>
-<button id="speak">Speak</button>
+
+<button id="speak">🔊 Speak Result</button>
+
 <div id="rate"></div>
 <div id="error"></div>
-  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+</div>
+
+<div class="footer">
+  Created with ❤️ by <strong>ADI🔱</strong>
+</div>
+
 <script>
+
 var LOCALES = {
-  SAR: 'ar-SA', AED: 'ar-AE', QAR: 'ar-QA', KWD: 'ar-KW', BHD: 'ar-BH', OMR: 'ar-OM',
-  EGP: 'ar-EG', JOD: 'ar-JO', IQD: 'ar-IQ', MAD: 'ar-MA', DZD: 'ar-DZ', TND: 'ar-TN',
-  JPY: 'ja-JP', CNY: 'zh-CN', HKD: 'zh-HK', TWD: 'zh-TW', KRW: 'ko-KR',
-  INR: 'hi-IN', BDT: 'bn-BD', PKR: 'ur-PK', LKR: 'si-LK', NPR: 'ne-NP',
-  USD: 'en-US', GBP: 'en-GB', AUD: 'en-AU', CAD: 'en-CA', SGD: 'en-SG', NZD: 'en-NZ',
-  EUR: 'de-DE', CHF: 'de-CH', RUB: 'ru-RU', UAH: 'uk-UA', TRY: 'tr-TR', IRR: 'fa-IR',
-  THB: 'th-TH', VND: 'vi-VN', IDR: 'id-ID', MYR: 'ms-MY', PHP: 'fil-PH',
-  BRL: 'pt-BR', MXN: 'es-MX', ARS: 'es-AR', COP: 'es-CO', CLP: 'es-CL',
-  SEK: 'sv-SE', NOK: 'nb-NO', DKK: 'da-DK', PLN: 'pl-PL', CZK: 'cs-CZ', HUF: 'hu-HU',
-  ILS: 'he-IL', ZAR: 'en-ZA', NGN: 'en-NG', KES: 'sw-KE'
+  SAR:'ar-SA', AED:'ar-AE', QAR:'ar-QA', KWD:'ar-KW',
+  BHD:'ar-BH', OMR:'ar-OM', EGP:'ar-EG', JOD:'ar-JO',
+  IQD:'ar-IQ', MAD:'ar-MA', DZD:'ar-DZ', TND:'ar-TN',
+  JPY:'ja-JP', CNY:'zh-CN', HKD:'zh-HK', TWD:'zh-TW',
+  KRW:'ko-KR', INR:'hi-IN', BDT:'bn-BD', PKR:'ur-PK',
+  LKR:'si-LK', NPR:'ne-NP', USD:'en-US', GBP:'en-GB',
+  AUD:'en-AU', CAD:'en-CA', SGD:'en-SG', NZD:'en-NZ',
+  EUR:'de-DE', CHF:'de-CH', RUB:'ru-RU', UAH:'uk-UA',
+  TRY:'tr-TR', IRR:'fa-IR', THB:'th-TH', VND:'vi-VN',
+  IDR:'id-ID', MYR:'ms-MY', PHP:'fil-PH',
+  BRL:'pt-BR', MXN:'es-MX', ARS:'es-AR',
+  COP:'es-CO', CLP:'es-CL', SEK:'sv-SE',
+  NOK:'nb-NO', DKK:'da-DK', PLN:'pl-PL',
+  CZK:'cs-CZ', HUF:'hu-HU', ILS:'he-IL',
+  ZAR:'en-ZA', NGN:'en-NG', KES:'sw-KE'
 };
 
 var errorBox = document.getElementById('error');
 var speakBtn = document.getElementById('speak');
-var lastSpeech = { text: '', locale: 'en-US' };
+var lastSpeech = {text:'', locale:'en-US'};
 
 function showError(e) {
-  errorBox.textContent = 'Error: ' + (e && e.message ? e.message : e);
+  errorBox.textContent =
+    'Error: ' + (e && e.message ? e.message : e);
 }
 
 function localText(value, code) {
   var locale = LOCALES[code] || 'en-US';
+
   try {
-    var number = new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(value);
+    var number = new Intl.NumberFormat(locale, {
+      style:'currency',
+      currency:code
+    }).format(value);
+
     var name = code;
-    try { name = new Intl.DisplayNames([locale], { type: 'currency' }).of(code); } catch (e) {}
-    return number + '  (' + name + ')';
-  } catch (e) {
+
+    try {
+      name = new Intl.DisplayNames(
+        [locale], {type:'currency'}
+      ).of(code);
+    } catch(e) {}
+
+    return number + ' (' + name + ')';
+
+  } catch(e) {
     return '';
   }
 }
 
-// Text to read aloud: the number written in that language, then the currency name.
 function spokenText(value, code) {
   var locale = LOCALES[code] || 'en-US';
-  var number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+
+  var number = new Intl.NumberFormat(locale, {
+    maximumFractionDigits:2
+  }).format(value);
+
   var name = code;
-  try { name = new Intl.DisplayNames([locale], { type: 'currency' }).of(code); } catch (e) {}
+
+  try {
+    name = new Intl.DisplayNames(
+      [locale], {type:'currency'}
+    ).of(code);
+  } catch(e) {}
+
   return number + ' ' + name;
 }
 
 function fillLists(codes) {
-  var ids = ['from', 'to'];
+  var ids = ['from','to'];
+
   for (var i = 0; i < ids.length; i++) {
     var sel = document.getElementById(ids[i]);
+
     for (var j = 0; j < codes.length; j++) {
       var opt = document.createElement('option');
       opt.value = codes[j];
@@ -81,57 +264,99 @@ function fillLists(codes) {
       sel.appendChild(opt);
     }
   }
-  document.getElementById('from').value = 'INR';
+
+  document.getElementById('from').value = 'BDT';
   document.getElementById('to').value = 'SAR';
 }
 
 function speak() {
-  if (!window.speechSynthesis) { showError('Speech not supported on this browser'); return; }
+  if (!window.speechSynthesis) {
+    showError('Speech not supported on this browser');
+    return;
+  }
+
   window.speechSynthesis.cancel();
+
   var u = new SpeechSynthesisUtterance(lastSpeech.text);
   u.lang = lastSpeech.locale;
+
   window.speechSynthesis.speak(u);
 }
 
 fetch('https://open.er-api.com/v6/latest/USD')
-  .then(function (r) { return r.json(); })
-  .then(function (d) { fillLists(Object.keys(d.rates).sort()); })
+  .then(function(r) {
+    if (!r.ok) throw new Error('Currency list failed');
+    return r.json();
+  })
+  .then(function(d) {
+    if (!d.rates) throw new Error('Invalid currency data');
+    fillLists(Object.keys(d.rates).sort());
+  })
   .catch(showError);
 
 speakBtn.addEventListener('click', speak);
 
-document.getElementById('go').addEventListener('click', function () {
+document.getElementById('go').addEventListener('click', function() {
+
   errorBox.textContent = '';
-  var amount = parseFloat(document.getElementById('amount').value);
+
+  var amount = parseFloat(
+    document.getElementById('amount').value
+  );
+
   var from = document.getElementById('from').value;
   var to = document.getElementById('to').value;
-  if (isNaN(amount)) {
-    document.getElementById('result').textContent = 'Enter an amount';
+
+  if (!Number.isFinite(amount)) {
+    document.getElementById('result').textContent =
+      'Enter an amount';
     return;
   }
+
   document.getElementById('result').textContent = 'Loading...';
+
   fetch('https://open.er-api.com/v6/latest/' + from)
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
+    .then(function(r) {
+      if (!r.ok) throw new Error('Exchange rate failed');
+      return r.json();
+    })
+    .then(function(d) {
+
+      if (!d.rates || !d.rates[to]) {
+        throw new Error('Rate unavailable');
+      }
+
       var rate = d.rates[to];
       var value = amount * rate;
-      document.getElementById('result').textContent = value.toFixed(2) + ' ' + to;
-      document.getElementById('local').textContent = localText(value, to);
-      document.getElementById('rate').textContent = '1 ' + from + ' = ' + rate + ' ' + to;
-      lastSpeech = { text: spokenText(value, to), locale: LOCALES[to] || 'en-US' };
+
+      document.getElementById('result').textContent =
+        value.toFixed(2) + ' ' + to;
+
+      document.getElementById('local').textContent =
+        localText(value, to);
+
+      document.getElementById('rate').textContent =
+        '1 ' + from + ' = ' + rate + ' ' + to;
+
+      lastSpeech = {
+        text:spokenText(value, to),
+        locale:LOCALES[to] || 'en-US'
+      };
+
       speakBtn.style.display = 'block';
       speak();
-    })
-    .catch(showError);
-});
-</script>
-</body>
-  <h1 style="font-size:35px; color:red; text-align:center;">
-WELLCOME
-</h1>
 
-<p style="font-size:12px; color:gray; text-align:center; margin-top:-10px;">
-Created by YODHAQB
-</p>
-</h1>
+    })
+    .catch(function(e) {
+      document.getElementById('result').textContent = '';
+      document.getElementById('local').textContent = '';
+      document.getElementById('rate').textContent = '';
+      showError(e);
+    });
+
+});
+
+</script>
+
+</body>
 </html>
